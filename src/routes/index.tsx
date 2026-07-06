@@ -39,7 +39,7 @@ const CATEGORIES = [
   {
     n: "04",
     title: "İnşaat Malzemeleri",
-    desc: "Çimento, yapı kimyasalları, izolasyon ve şantiye sarf malzemeleri toptan.",
+    desc: "Yapı kimyasalları, izolasyon ve şantiye sarf malzemeleri toptan.",
     img: catInsaat,
   },
 ];
