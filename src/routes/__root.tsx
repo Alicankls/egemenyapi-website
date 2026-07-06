@@ -77,20 +77,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Egemen Yapı — Toptan Seramik ve İnşaat Malzemeleri" },
+      {
+        name: "description",
+        content:
+          "Egemen Yapı; seramik, granit, porselen ve inşaat malzemelerinde sektörün öncü markalarını mimari vizyonunuzla buluşturur.",
+      },
+      { name: "author", content: "Egemen Yapı" },
+      { property: "og:title", content: "Egemen Yapı — Yaşam Alanlarınıza Değer Katıyoruz" },
+      {
+        property: "og:description",
+        content:
+          "Toptan seramik, granit, porselen ve inşaat malzemeleri. Sektörün öncü markalarının seçkin koleksiyonları.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
