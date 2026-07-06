@@ -52,7 +52,7 @@
   --ink: oklch(0.18 0 0);          /* #1a1a1a */
   --ink-2: oklch(0.27 0 0);        /* #2d2d2d */
   --ink-3: oklch(0.4 0 0);         /* #4a4a4a */
-  --ember: oklch(0.66 0.19 32);    /* #e85d3a */
+  --ember: oklch(0.6 0.25 25);    /* #e85d3a */
   --ember-deep: oklch(0.55 0.2 30);
   --bone: oklch(0.97 0.005 60);    /* warm off-white */
 
