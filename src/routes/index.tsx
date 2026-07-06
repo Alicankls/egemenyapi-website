@@ -228,11 +228,10 @@ function Index() {
               Mimariye estetik, projeye <span className="italic text-ember">dayanıklılık</span> kazandırıyoruz.
             </h2>
             <p className="text-ink-3 text-lg leading-relaxed mb-6">
-              Egemen Yapı; toptan seramik, granit, porselen ve inşaat
-              malzemeleri alanında sektörün en prestijli markalarını tek
-              çatı altında buluşturur. Mimarlar, müteahhitler ve
-              uygulayıcılar için zamanında teslim, geniş stok ve uzman
-              danışmanlık sağlıyoruz.
+              Egemen Yapı; toptan seramik, granit, porselen&nbsp; alanında
+              sektörün en prestijli markalarını tek çatı altında buluşturur.
+              Mimarlar, müteahhitler ve uygulayıcılar için zamanında teslim,
+              geniş stok ve uzman danışmanlık sağlıyoruz.
             </p>
             <p className="text-ink-3 text-lg leading-relaxed mb-10">
               Her metrekare kaplama, bir yaşam alanının karakterini
@@ -365,8 +364,7 @@ function Index() {
             </h2>
           </div>
           <p className="max-w-xs text-sm text-muted-foreground">
-            Türkiye ve dünyanın önde gelen seramik & yapı markalarının resmi
-            distribütörüyüz.
+            Türkiye ve dünyanın önde gelen seramik & yapı markaları ile çalışıyoruz.
           </p>
         </div>
         <div className="relative w-full">
