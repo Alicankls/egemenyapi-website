@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Toptan seramik, granit, porselen ve inşaat malzemeleri. Sektörün öncü markalarının seçkin koleksiyonları.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/favicon.png" },
+      { property: "og:image", content: "/logo.svg" },
       { name: "twitter:card", content: "summary" },
       { name: "theme-color", content: "#e85d3a" },
     ],

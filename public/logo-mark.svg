@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 400" role="img" aria-label="Egemen Yapı amblem">
+  <!-- Left face (black) -->
+  <polygon points="85,80 205,15 205,275 85,215" fill="#211e1f"/>
+  <!-- Window slits on black face -->
+  <polygon points="113.8,91.2 125.8,86.8 118.6,211.5 106.6,206.9" fill="#ffffff"/>
+  <polygon points="145,79.9 157,75.6 149.8,223.1 137.8,218.6" fill="#ffffff"/>
+  <polygon points="176.2,67.4 188.2,62.9 181,234.8 169,230.3" fill="#ffffff"/>
+  <!-- Right face (red tiles) -->
+  <polygon points="205,15 325,80 325,215 205,275" fill="#e30613"/>
+  <!-- Tile grid -->
+  <g stroke="#ffffff" stroke-width="7">
+    <line x1="245" y1="36.7" x2="245" y2="255"/>
+    <line x1="285" y1="58.3" x2="285" y2="235"/>
+    <line x1="205" y1="101.7" x2="325" y2="125"/>
+    <line x1="205" y1="188.3" x2="325" y2="170"/>
+  </g>
+  <!-- Roof chevron -->
+  <polygon points="28,378 205,296 382,378 350,378 205,326 58,378" fill="#211e1f"/>
+  <!-- Small red window -->
+  <g fill="#e30613">
+    <rect x="191" y="348" width="16" height="16"/>
+    <rect x="212" y="348" width="16" height="16"/>
+    <rect x="191" y="369" width="16" height="16"/>
+    <rect x="212" y="369" width="16" height="16"/>
+  </g>
+</svg>

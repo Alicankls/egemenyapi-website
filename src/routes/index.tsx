@@ -221,15 +221,11 @@ function Index() {
       >
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-4 flex justify-between items-center">
           <a href="#" className="flex items-center gap-3">
-            <img src="/favicon.png" alt="Egemen Yapı logosu" className="w-10 h-10 rounded-md" />
-            <span className="flex flex-col leading-none">
-              <span className="font-display text-2xl md:text-3xl tracking-tight text-ink">
-                EGEMEN <span className="text-ember">YAPI</span>
-              </span>
-              <span className="text-[9px] uppercase tracking-[0.3em] font-semibold text-muted-foreground mt-1.5">
-                Toptan Seramik ve İnşaat Malzemeleri
-              </span>
-            </span>
+            <img
+              src="/logo-horizontal.svg"
+              alt="Egemen Yapı — Toptan Seramik ve İnşaat Malzemeleri"
+              className="h-10 md:h-12 w-auto"
+            />
           </a>
           <div className="hidden lg:flex gap-10 items-center uppercase text-[11px] font-bold tracking-[0.2em] text-ink-2">
             {NAV.map((item) => (
@@ -815,7 +811,11 @@ function Index() {
           <div className="grid md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
             <div className="md:col-span-5">
               <a href="#" className="flex items-center gap-3 mb-5">
-                <img src="/favicon.png" alt="" className="w-10 h-10 rounded-md" />
+                <img
+                  src="/favicon.png"
+                  alt="Egemen Yapı amblem"
+                  className="w-11 h-11 rounded-md shadow-lg"
+                />
                 <span className="font-display text-white text-2xl tracking-tight">
                   Egemen <span className="text-ember">Yapı</span>
                 </span>

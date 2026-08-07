@@ -1,21 +1,20 @@
-// Generates a premium Egemen Yapı favicon (PNG + ICO) without native deps.
-// Design: deep-ink rounded tile, architectural "E" monogram built from
-// stacked bars (like layered tiles), ember accent bar, hairline keyline.
-// Rendered at 4x and box-downsampled for smooth anti-aliased edges.
+// Generates the Egemen Yapı favicon (PNG + ICO) from the real brand mark:
+// isometric building corner (black face + red tiled face), roof chevron
+// and red window, on a white rounded chip. No native deps; 4x supersampled.
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
 const OUT = 256;
 const SS = 4; // supersample factor
 const SIZE = OUT * SS;
-const px = new Float32Array(SIZE * SIZE * 4); // linear accumulate, alpha in [0,1]
+const px = new Float32Array(SIZE * SIZE * 4); // alpha in [0,1]
 
-// Palette
-const INK_TOP = [36, 36, 36];
-const INK_BOT = [22, 22, 22];
-const EMBER = [232, 93, 58];
-const EMBER_DEEP = [198, 70, 40];
-const BONE = [246, 242, 235];
+// Brand palette
+const BLACK = [33, 30, 31]; // #211e1f
+const RED = [227, 6, 19]; // #e30613
+const WHITE = [255, 255, 255];
+const CHIP_TOP = [255, 255, 255];
+const CHIP_BOT = [244, 241, 236];
 
 function blend(x, y, [r, g, b], a) {
   if (x < 0 || y < 0 || x >= SIZE || y >= SIZE || a <= 0) return;
@@ -62,70 +61,124 @@ function fillRectAA(x0, y0, w, h, color, alpha = 1) {
   }
 }
 
-// Hairline ring just inside the rounded square
-function strokeRoundedRect(x0, y0, w, h, rad, thick, color, alpha) {
-  for (let y = Math.floor(y0) - 2; y < y0 + h + 2; y++) {
-    for (let x = Math.floor(x0) - 2; x < x0 + w + 2; x++) {
-      const cx = Math.max(x0 + rad - x, 0, x - (x0 + w - 1 - rad));
-      const cy = Math.max(y0 + rad - y, 0, y - (y0 + h - 1 - rad));
-      const d = Math.hypot(cx, cy) - rad; // <0 inside
-      const dist = Math.abs(d + thick / 2) - thick / 2; // ring centered inside edge
-      const cov = Math.max(0, Math.min(1, 0.5 - dist));
-      if (cov > 0 && d < 0.5) blend(x, y, color, cov * alpha);
+// Point-in-polygon fill (nonzero), relies on 4x supersampling for AA
+function fillPoly(points, color) {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs)));
+  const x1 = Math.min(SIZE - 1, Math.ceil(Math.max(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+  const y1 = Math.min(SIZE - 1, Math.ceil(Math.max(...ys)));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      let inside = false;
+      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+        const [xi, yi] = points[i];
+        const [xj, yj] = points[j];
+        if (yi > y + 0.5 !== yj > y + 0.5 && x + 0.5 < ((xj - xi) * (y + 0.5 - yi)) / (yj - yi) + xi)
+          inside = !inside;
+      }
+      if (inside) blend(x, y, color, 1);
     }
   }
 }
 
-const S = SS; // shorthand: multiply design coords (in 256 space) by S
-const d = (v) => v * S;
-
-// ================= Composition (designed in 256-space) =================
-// Base tile
-fillRoundedRectGrad(d(10), d(10), d(236), d(236), d(52), INK_TOP, INK_BOT);
-
-// Soft ember glow bottom-right for depth
-for (let y = 0; y < SIZE; y++) {
-  for (let x = 0; x < SIZE; x++) {
-    const gx = (x / SIZE - 0.85) * SIZE;
-    const gy = (y / SIZE - 0.9) * SIZE;
-    const dist = Math.hypot(gx, gy) / SIZE;
-    const a = Math.max(0, 0.35 - dist) * 0.55;
-    if (a > 0.004) blend(x, y, EMBER_DEEP, a);
-  }
+// Thick line as a polygon quad
+function lineQuad(x1, y1, x2, y2, w, color) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  const nx = (-dy / len) * (w / 2);
+  const ny = (dx / len) * (w / 2);
+  fillPoly(
+    [
+      [x1 + nx, y1 + ny],
+      [x2 + nx, y2 + ny],
+      [x2 - nx, y2 - ny],
+      [x1 - nx, y1 - ny],
+    ],
+    color,
+  );
 }
 
-// Hairline keyline
-strokeRoundedRect(d(22), d(22), d(212), d(212), d(40), d(2.2), BONE, 0.16);
+// ================= Composition =================
+// White rounded chip
+fillRoundedRectGrad(10 * SS, 10 * SS, 236 * SS, 236 * SS, 52 * SS, CHIP_TOP, CHIP_BOT);
 
-// ---- Monogram "E" : stacked tile bars ----
-// Geometry in 256-space
-const spineX = 66;
-const barH = 21;
-const spineW = 21;
-const topY = 70;
-const midY = 117.5;
-const botY = 165;
-const longBar = 108; // top & bottom length from spineX
-const midBar = 84; // accent bar length
+// Mark geometry is designed in a 410x400 box; map it onto the chip.
+const K = (212 / 372) * SS; // scale to supersampled px
+const OX = (10 + (236 - (354 * 212) / 372) / 2) * SS;
+const OY = (10 + (236 - 212) / 2) * SS;
+const X = (v) => (v - 28) * K + OX;
+const Y = (v) => (v - 15) * K + OY;
+const P = (pts) => pts.map(([x, y]) => [X(x), Y(y)]);
 
-// subtle drop shadow for the monogram
-const sh = [0, 0, 0];
-fillRectAA(d(spineX + 2.5), d(topY + 3), d(spineW), d(botY + barH - topY), sh, 0.35);
-// bars' shadow
-fillRectAA(d(spineX + 2.5), d(topY + 3), d(longBar), d(barH), sh, 0.35);
-fillRectAA(d(spineX + 2.5), d(midY + 3), d(midBar), d(barH), sh, 0.35);
-fillRectAA(d(spineX + 2.5), d(botY + 3), d(longBar), d(barH), sh, 0.35);
+const A = [205, 15],
+  B = [85, 80],
+  C = [85, 215],
+  D = [205, 275],
+  E = [325, 80],
+  F = [325, 215];
+const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
 
-// spine + top + bottom bars in bone
-fillRectAA(d(spineX), d(topY), d(spineW), d(botY + barH - topY), BONE);
-fillRectAA(d(spineX), d(topY), d(longBar), d(barH), BONE);
-fillRectAA(d(spineX), d(botY), d(longBar), d(barH), BONE);
+// Left face (black) with window slits
+fillPoly(P([B, A, D, C]), BLACK);
+const faceP = (u, v) => [
+  85 + 120 * u,
+  80 - 65 * u + 135 * v + 125 * u * v,
+];
+for (let k = 0; k < 3; k++) {
+  const u0 = 0.18 + 0.26 * k;
+  const w = 0.1;
+  const lean = 0.06;
+  fillPoly(
+    P([faceP(u0 + lean, 0.16), faceP(u0 + w + lean, 0.16), faceP(u0 + w, 0.88), faceP(u0, 0.88)]),
+    WHITE,
+  );
+}
 
-// middle accent bar in ember
-fillRectAA(d(spineX), d(midY), d(midBar), d(barH), EMBER);
+// Right face (red tiles) with white grid
+fillPoly(P([A, E, F, D]), RED);
+const gw = 7;
+for (const t of [1 / 3, 2 / 3]) {
+  const tp = lerp(A, E, t);
+  const bp = lerp(D, F, t);
+  lineQuad(X(tp[0]), Y(tp[1]), X(bp[0]), Y(bp[1]), gw * K, WHITE);
+  const lp = lerp(A, D, t);
+  const rp = lerp(E, F, t);
+  lineQuad(X(lp[0]), Y(lp[1]), X(rp[0]), Y(rp[1]), gw * K, WHITE);
+}
 
-// small ember square capping the bottom bar's right end (signature detail)
-fillRectAA(d(spineX + longBar + 8), d(botY), d(barH), d(barH), EMBER);
+// Roof chevron (black)
+fillPoly(
+  P([
+    [28, 378],
+    [205, 296],
+    [382, 378],
+    [350, 378],
+    [205, 326],
+    [58, 378],
+  ]),
+  BLACK,
+);
+
+// Small red window
+for (const [wx, wy] of [
+  [191, 348],
+  [212, 348],
+  [191, 369],
+  [212, 369],
+]) {
+  fillPoly(
+    P([
+      [wx, wy],
+      [wx + 16, wy],
+      [wx + 16, wy + 16],
+      [wx, wy + 16],
+    ]),
+    RED,
+  );
+}
 
 // ================= Downsample to 256 =================
 const outPx = new Uint8Array(OUT * OUT * 4);
