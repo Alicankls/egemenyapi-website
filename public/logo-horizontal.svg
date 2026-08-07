@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" role="img" aria-label="Egemen Yapı — Toptan Seramik ve İnşaat Malzemeleri">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1650 420" role="img" aria-label="Egemen Yapı — Toptan Seramik ve İnşaat Malzemeleri">
   <!-- Emblem -->
-  <g transform="translate(10,10) scale(0.95)">
+  <g transform="translate(10,10)">
     <polygon points="85,80 205,15 205,275 85,215" fill="#211e1f"/>
     <polygon points="113.8,91.2 125.8,86.8 118.6,211.5 106.6,206.9" fill="#ffffff"/>
     <polygon points="145,79.9 157,75.6 149.8,223.1 137.8,218.6" fill="#ffffff"/>
@@ -21,11 +21,7 @@
     </g>
   </g>
   <!-- Wordmark -->
-  <text x="450" y="205" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-size="120" letter-spacing="2" textLength="1080" lengthAdjust="spacingAndGlyphs">
-    <tspan fill="#211e1f">EGEMEN</tspan><tspan fill="#e30613" dx="18">YAPI</tspan>
+  <text x="480" y="272" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-size="170" letter-spacing="3" textLength="1120" lengthAdjust="spacingAndGlyphs">
+    <tspan fill="#211e1f">EGEMEN</tspan><tspan fill="#e30613" dx="22">YAPI</tspan>
   </text>
-  <!-- Tagline -->
-  <line x1="450" y1="290" x2="520" y2="290" stroke="#211e1f" stroke-width="6"/>
-  <text x="545" y="303" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="34" letter-spacing="6" fill="#211e1f" textLength="890" lengthAdjust="spacingAndGlyphs">TOPTAN SERAMİK VE İNŞAAT MALZEMELERİ</text>
-  <line x1="1460" y1="290" x2="1530" y2="290" stroke="#e30613" stroke-width="6"/>
 </svg>

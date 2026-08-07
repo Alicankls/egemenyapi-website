@@ -224,7 +224,7 @@ function Index() {
             <img
               src="/logo-horizontal.svg"
               alt="Egemen Yapı — Toptan Seramik ve İnşaat Malzemeleri"
-              className="h-10 md:h-12 w-auto"
+              className="h-14 md:h-16 w-auto"
             />
           </a>
           <div className="hidden lg:flex gap-10 items-center uppercase text-[11px] font-bold tracking-[0.2em] text-ink-2">
