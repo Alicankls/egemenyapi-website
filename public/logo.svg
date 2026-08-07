@@ -22,11 +22,11 @@
     </g>
   </g>
   <!-- Wordmark -->
-  <text x="500" y="815" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-size="150" letter-spacing="4">
+  <text x="500" y="815" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-size="150" letter-spacing="4" textLength="880" lengthAdjust="spacingAndGlyphs">
     <tspan fill="#211e1f">EGEMEN</tspan><tspan fill="#e30613" dx="24">YAPI</tspan>
   </text>
   <!-- Tagline -->
-  <line x1="60" y1="896" x2="180" y2="896" stroke="#211e1f" stroke-width="7"/>
-  <text x="500" y="912" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="42" letter-spacing="9" fill="#211e1f">TOPTAN SERAMİK VE İNŞAAT MALZEMELERİ</text>
-  <line x1="820" y1="896" x2="940" y2="896" stroke="#e30613" stroke-width="7"/>
+  <line x1="40" y1="896" x2="100" y2="896" stroke="#211e1f" stroke-width="7"/>
+  <text x="500" y="912" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="42" letter-spacing="9" fill="#211e1f" textLength="760" lengthAdjust="spacingAndGlyphs">TOPTAN SERAMİK VE İNŞAAT MALZEMELERİ</text>
+  <line x1="900" y1="896" x2="960" y2="896" stroke="#e30613" stroke-width="7"/>
 </svg>
