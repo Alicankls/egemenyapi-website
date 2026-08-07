@@ -1,140 +1,159 @@
-// Generates an Egemen Yapı favicon (PNG + ICO) without native deps.
-// Design: ember-orange rounded square with "EY" monogram + "EGEMEN YAPI" wordmark feel.
+// Generates a premium Egemen Yapı favicon (PNG + ICO) without native deps.
+// Design: deep-ink rounded tile, architectural "E" monogram built from
+// stacked bars (like layered tiles), ember accent bar, hairline keyline.
+// Rendered at 4x and box-downsampled for smooth anti-aliased edges.
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
-const SIZE = 256;
-const px = new Uint8Array(SIZE * SIZE * 4);
+const OUT = 256;
+const SS = 4; // supersample factor
+const SIZE = OUT * SS;
+const px = new Float32Array(SIZE * SIZE * 4); // linear accumulate, alpha in [0,1]
 
-// Colors
-const EMBER = [232, 93, 58]; // #e85d3a
-const EMBER_DEEP = [200, 70, 40];
-const INK = [26, 26, 26];
-const BONE = [250, 247, 242];
+// Palette
+const INK_TOP = [36, 36, 36];
+const INK_BOT = [22, 22, 22];
+const EMBER = [232, 93, 58];
+const EMBER_DEEP = [198, 70, 40];
+const BONE = [246, 242, 235];
 
-function setPx(x, y, [r, g, b], a = 255) {
-  if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
+function blend(x, y, [r, g, b], a) {
+  if (x < 0 || y < 0 || x >= SIZE || y >= SIZE || a <= 0) return;
   const i = (y * SIZE + x) * 4;
-  // alpha blend
-  const srcA = a / 255;
-  const dstA = px[i + 3] / 255;
-  const outA = srcA + dstA * (1 - srcA);
-  if (outA === 0) return;
-  px[i] = Math.round((r * srcA + px[i] * dstA * (1 - srcA)) / outA);
-  px[i + 1] = Math.round((g * srcA + px[i + 1] * dstA * (1 - srcA)) / outA);
-  px[i + 2] = Math.round((b * srcA + px[i + 2] * dstA * (1 - srcA)) / outA);
-  px[i + 3] = Math.round(outA * 255);
+  const sa = Math.min(1, a);
+  const da = px[i + 3];
+  const oa = sa + da * (1 - sa);
+  if (oa === 0) return;
+  px[i] = (r * sa + px[i] * da * (1 - sa)) / oa;
+  px[i + 1] = (g * sa + px[i + 1] * da * (1 - sa)) / oa;
+  px[i + 2] = (b * sa + px[i + 2] * da * (1 - sa)) / oa;
+  px[i + 3] = oa;
 }
 
-function fillRect(x0, y0, w, h, color, alpha = 255) {
-  for (let y = y0; y < y0 + h; y++)
-    for (let x = x0; x < x0 + w; x++) setPx(x, y, color, alpha);
-}
-
-function fillCircle(cx, cy, r, color, alpha = 255) {
-  for (let y = cy - r; y <= cy + r; y++)
-    for (let x = cx - r; x <= cx + r; x++) {
-      const d = Math.hypot(x - cx, y - cy);
-      if (d <= r - 0.5) setPx(x, y, color, alpha);
-      else if (d <= r + 0.5) setPx(x, y, color, Math.round(alpha * (r + 0.5 - d)));
+// Coverage-antialiased rounded-rect fill with vertical gradient
+function fillRoundedRectGrad(x0, y0, w, h, rad, top, bot) {
+  for (let y = Math.floor(y0); y < y0 + h; y++) {
+    const t = (y - y0) / h;
+    const col = [
+      Math.round(top[0] + (bot[0] - top[0]) * t),
+      Math.round(top[1] + (bot[1] - top[1]) * t),
+      Math.round(top[2] + (bot[2] - top[2]) * t),
+    ];
+    for (let x = Math.floor(x0); x < x0 + w; x++) {
+      // distance outside the rounded rect (negative inside)
+      const cx = Math.max(x0 + rad - x, 0, x - (x0 + w - 1 - rad));
+      const cy = Math.max(y0 + rad - y, 0, y - (y0 + h - 1 - rad));
+      const d = Math.hypot(cx, cy) - rad;
+      const cov = Math.max(0, Math.min(1, 0.5 - d));
+      if (cov > 0) blend(x, y, col, cov);
     }
-}
-
-function fillRoundedRect(x0, y0, w, h, rad, color) {
-  for (let y = y0; y < y0 + h; y++)
-    for (let x = x0; x < x0 + w; x++) {
-      const dx = Math.max(x0 + rad - x, 0, x - (x0 + w - 1 - rad));
-      const dy = Math.max(y0 + rad - y, 0, y - (y0 + h - 1 - rad));
-      const d = Math.hypot(dx, dy);
-      if (d <= rad - 0.5) setPx(x, y, color);
-      else if (d <= rad + 0.5) setPx(x, y, color, Math.round(255 * (rad + 0.5 - d)));
-    }
-}
-
-// --- 5x7 bitmap font (only chars we need) ---
-const FONT = {
-  E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
-  Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
-  G: ["01110", "10001", "10000", "10111", "10001", "10001", "01110"],
-  M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
-  N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
-  A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
-  P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
-  I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
-  " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
-};
-
-function drawText(text, x0, y0, scale, color, spacing = 1) {
-  let cx = x0;
-  for (const ch of text) {
-    const glyph = FONT[ch] || FONT[" "];
-    for (let gy = 0; gy < 7; gy++)
-      for (let gx = 0; gx < 5; gx++)
-        if (glyph[gy][gx] === "1") fillRect(cx + gx * scale, y0 + gy * scale, scale, scale, color);
-    cx += (5 + spacing) * scale;
   }
-  return cx;
 }
 
-// ================= Composition =================
-// Background: ember rounded square with subtle diagonal depth
-fillRoundedRect(8, 8, SIZE - 16, SIZE - 16, 48, EMBER);
+// Coverage-antialiased axis-aligned rect
+function fillRectAA(x0, y0, w, h, color, alpha = 1) {
+  for (let y = Math.floor(y0) - 1; y < y0 + h + 1; y++) {
+    for (let x = Math.floor(x0) - 1; x < x0 + w + 1; x++) {
+      const covX = Math.max(0, Math.min(x + 1, x0 + w) - Math.max(x, x0));
+      const covY = Math.max(0, Math.min(y + 1, y0 + h) - Math.max(y, y0));
+      const cov = covX * covY;
+      if (cov > 0) blend(x, y, color, cov * alpha);
+    }
+  }
+}
 
-// subtle darker triangle bottom-right for depth
-for (let y = 0; y < SIZE; y++)
+// Hairline ring just inside the rounded square
+function strokeRoundedRect(x0, y0, w, h, rad, thick, color, alpha) {
+  for (let y = Math.floor(y0) - 2; y < y0 + h + 2; y++) {
+    for (let x = Math.floor(x0) - 2; x < x0 + w + 2; x++) {
+      const cx = Math.max(x0 + rad - x, 0, x - (x0 + w - 1 - rad));
+      const cy = Math.max(y0 + rad - y, 0, y - (y0 + h - 1 - rad));
+      const d = Math.hypot(cx, cy) - rad; // <0 inside
+      const dist = Math.abs(d + thick / 2) - thick / 2; // ring centered inside edge
+      const cov = Math.max(0, Math.min(1, 0.5 - dist));
+      if (cov > 0 && d < 0.5) blend(x, y, color, cov * alpha);
+    }
+  }
+}
+
+const S = SS; // shorthand: multiply design coords (in 256 space) by S
+const d = (v) => v * S;
+
+// ================= Composition (designed in 256-space) =================
+// Base tile
+fillRoundedRectGrad(d(10), d(10), d(236), d(236), d(52), INK_TOP, INK_BOT);
+
+// Soft ember glow bottom-right for depth
+for (let y = 0; y < SIZE; y++) {
   for (let x = 0; x < SIZE; x++) {
-    const t = (x + y) / (SIZE * 2);
-    if (t > 0.55) {
-      const a = Math.min(60, Math.round((t - 0.55) * 220));
-      setPx(x, y, EMBER_DEEP, a);
+    const gx = (x / SIZE - 0.85) * SIZE;
+    const gy = (y / SIZE - 0.9) * SIZE;
+    const dist = Math.hypot(gx, gy) / SIZE;
+    const a = Math.max(0, 0.35 - dist) * 0.55;
+    if (a > 0.004) blend(x, y, EMBER_DEEP, a);
+  }
+}
+
+// Hairline keyline
+strokeRoundedRect(d(22), d(22), d(212), d(212), d(40), d(2.2), BONE, 0.16);
+
+// ---- Monogram "E" : stacked tile bars ----
+// Geometry in 256-space
+const spineX = 66;
+const barH = 21;
+const spineW = 21;
+const topY = 70;
+const midY = 117.5;
+const botY = 165;
+const longBar = 108; // top & bottom length from spineX
+const midBar = 84; // accent bar length
+
+// subtle drop shadow for the monogram
+const sh = [0, 0, 0];
+fillRectAA(d(spineX + 2.5), d(topY + 3), d(spineW), d(botY + barH - topY), sh, 0.35);
+// bars' shadow
+fillRectAA(d(spineX + 2.5), d(topY + 3), d(longBar), d(barH), sh, 0.35);
+fillRectAA(d(spineX + 2.5), d(midY + 3), d(midBar), d(barH), sh, 0.35);
+fillRectAA(d(spineX + 2.5), d(botY + 3), d(longBar), d(barH), sh, 0.35);
+
+// spine + top + bottom bars in bone
+fillRectAA(d(spineX), d(topY), d(spineW), d(botY + barH - topY), BONE);
+fillRectAA(d(spineX), d(topY), d(longBar), d(barH), BONE);
+fillRectAA(d(spineX), d(botY), d(longBar), d(barH), BONE);
+
+// middle accent bar in ember
+fillRectAA(d(spineX), d(midY), d(midBar), d(barH), EMBER);
+
+// small ember square capping the bottom bar's right end (signature detail)
+fillRectAA(d(spineX + longBar + 8), d(botY), d(barH), d(barH), EMBER);
+
+// ================= Downsample to 256 =================
+const outPx = new Uint8Array(OUT * OUT * 4);
+for (let y = 0; y < OUT; y++) {
+  for (let x = 0; x < OUT; x++) {
+    let r = 0, g = 0, b = 0, a = 0;
+    for (let sy = 0; sy < SS; sy++) {
+      for (let sx = 0; sx < SS; sx++) {
+        const i = ((y * SS + sy) * SIZE + (x * SS + sx)) * 4;
+        r += px[i];
+        g += px[i + 1];
+        b += px[i + 2];
+        a += px[i + 3];
+      }
     }
-  }
-
-// thin inner border (bone)
-for (let i = 0; i < 3; i++) {
-  const inset = 20 + i;
-  const w = SIZE - inset * 2;
-  for (let x = inset; x < inset + w; x++) {
-    setPx(x, inset, BONE, 90);
-    setPx(x, inset + w - 1, BONE, 90);
-  }
-  for (let y = inset; y < inset + w; y++) {
-    setPx(inset, y, BONE, 90);
-    setPx(inset + w - 1, y, BONE, 90);
+    const n = SS * SS;
+    const o = (y * OUT + x) * 4;
+    outPx[o] = Math.round(r / n);
+    outPx[o + 1] = Math.round(g / n);
+    outPx[o + 2] = Math.round(b / n);
+    outPx[o + 3] = Math.round((a / n) * 255);
   }
 }
-
-// Monogram "EY" big, centered
-{
-  const scale = 16;
-  const glyphW = 5 * scale;
-  const gap = 6 * 1 * scale; // spacing 1
-  const totalW = glyphW * 2 + gap;
-  const x0 = Math.round((SIZE - totalW) / 2);
-  const y0 = Math.round((SIZE - 7 * scale) / 2) - 14;
-  // shadow
-  drawText("EY", x0 + 5, y0 + 5, scale, INK, 1);
-  drawText("EY", x0, y0, scale, BONE, 1);
-}
-
-// wordmark "EGEMEN YAPI" small under
-{
-  const scale = 3;
-  const text = "EGEMEN YAPI";
-  const glyphW = 5 * scale;
-  const gap = 1 * scale;
-  const totalW = text.length * glyphW + (text.length - 1) * gap;
-  const x0 = Math.round((SIZE - totalW) / 2);
-  const y0 = SIZE - 46;
-  drawText(text, x0, y0, scale, BONE, 1);
-}
-
-// accent dot
-fillCircle(SIZE / 2, SIZE - 62, 4, INK);
 
 // ================= PNG encode =================
 function crc32(buf) {
-  let c, table = crc32.table;
+  let c,
+    table = crc32.table;
   if (!table) {
     table = crc32.table = new Int32Array(256);
     for (let n = 0; n < 256; n++) {
@@ -160,14 +179,14 @@ function chunk(type, data) {
 function encodePNG(size, rgba) {
   const raw = Buffer.alloc(size * (size * 4 + 1));
   for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0; // filter none
+    raw[y * (size * 4 + 1)] = 0;
     Buffer.from(rgba.buffer, y * size * 4, size * 4).copy(raw, y * (size * 4 + 1) + 1);
   }
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),
@@ -176,19 +195,15 @@ function encodePNG(size, rgba) {
   ]);
 }
 
-const png = encodePNG(SIZE, px);
+const png = encodePNG(OUT, outPx);
 writeFileSync("public/favicon.png", png);
 
-// ================= ICO encode (contains PNG) =================
+// ================= ICO (wraps the PNG) =================
 const icoHeader = Buffer.alloc(6);
 icoHeader.writeUInt16LE(0, 0);
 icoHeader.writeUInt16LE(1, 2);
 icoHeader.writeUInt16LE(1, 4);
 const entry = Buffer.alloc(16);
-entry[0] = 0; // 256
-entry[1] = 0;
-entry[2] = 0;
-entry[3] = 0;
 entry.writeUInt16LE(1, 4);
 entry.writeUInt16LE(32, 6);
 entry.writeUInt32LE(png.length, 8);
