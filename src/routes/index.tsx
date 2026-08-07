@@ -47,16 +47,16 @@ const CATEGORIES = [
 ];
 
 const PARTNERS = [
-  "Vitra",
-  "Kale",
-  "Ege Seramik",
-  "Anka Seramik",
-  "Güral Porselen",
-  "Qua Granite",
-  "Seramiksan",
-  "Termal Seramik",
-  "Pera",
-  "Bau",
+  { name: "Vitra", logo: "/markalar/vitra.png" },
+  { name: "Kale", logo: "/markalar/kale.png" },
+  { name: "Ege Seramik", logo: "/markalar/ege-seramik.png" },
+  { name: "Anka Seramik", logo: "/markalar/anka-seramik.png" },
+  { name: "Güral Porselen", logo: "/markalar/gural-porselen.png" },
+  { name: "Qua Granite", logo: "/markalar/qua-granite.png" },
+  { name: "Seramiksan", logo: "/markalar/seramiksan.png" },
+  { name: "Termal Seramik", logo: "/markalar/termal-seramik.png" },
+  { name: "Pera", logo: "/markalar/pera.png" },
+  { name: "Bau", logo: "/markalar/bau.png" },
 ];
 
 const REFERENCES = [
@@ -74,7 +74,7 @@ const WHY_US = [
   },
   {
     title: "Geniş Stok, Hızlı Sevkiyat",
-    desc: "5.000 m² depo alanında binlerce kalem ürün anında sevkiyata hazır.",
+    desc: "Geniş depo alanında binlerce kalem ürün anında sevkiyata hazır.",
     icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4",
   },
   {
@@ -96,7 +96,7 @@ const FAQ = [
   },
   {
     q: "Sevkiyat hangi bölgelere yapılıyor?",
-    a: "Türkiye geneline anlaşmalı lojistik firmalarıyla sigortalı sevkiyat yapıyoruz. İzmir ve çevresine kendi araçlarımızla aynı hafta teslimat sağlıyoruz.",
+    a: "Türkiye geneline anlaşmalı lojistik firmalarıyla sigortalı sevkiyat yapıyoruz. Tekirdağ ve çevresine kendi araçlarımızla hızlı teslimat sağlıyoruz.",
   },
   {
     q: "Numune talep edebilir miyim?",
@@ -343,7 +343,7 @@ function Index() {
         <div className="absolute right-8 bottom-10 hidden xl:flex flex-col items-center gap-6">
           <div className="w-px h-32 bg-gradient-to-b from-white/50 to-transparent" />
           <div className="rotate-90 origin-center text-white/50 text-[10px] tracking-[0.5em] uppercase whitespace-nowrap">
-            Est. 2010 · İzmir
+            Marmaraereğlisi · Tekirdağ
           </div>
         </div>
 
@@ -392,10 +392,6 @@ function Index() {
                 loading="lazy"
                 className="w-full aspect-[4/5] object-cover"
               />
-              <div className="absolute -bottom-6 -right-6 bg-ember text-white px-6 py-4 hidden md:block">
-                <div className="font-display text-4xl leading-none">2010</div>
-                <div className="text-[10px] tracking-[0.3em] uppercase mt-1">Kuruluş</div>
-              </div>
             </div>
           </div>
 
@@ -582,9 +578,9 @@ function Index() {
         </div>
       </section>
 
-      {/* Partners marquee */}
-      <section className="bg-bone py-20 border-y border-border overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 mb-10 flex items-end justify-between gap-8 flex-wrap">
+      {/* Partners */}
+      <section className="bg-bone py-20 md:py-28 border-y border-border overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 mb-12 flex items-end justify-between gap-8 flex-wrap">
           <div data-reveal>
             <div className="flex items-center gap-4 mb-4">
               <div className="w-8 h-px bg-ember" />
@@ -600,18 +596,27 @@ function Index() {
             Türkiye ve dünyanın önde gelen seramik & yapı markaları ile çalışıyoruz.
           </p>
         </div>
-        <div className="relative w-full">
-          <div className="flex marquee w-max gap-16 items-center">
-            {[...PARTNERS, ...PARTNERS].map((p, i) => (
-              <div
-                key={i}
-                className="font-display text-3xl md:text-4xl text-ink-3 hover:text-ember transition-colors whitespace-nowrap"
-              >
-                {p}
-                <span className="text-ember mx-16">·</span>
-              </div>
-            ))}
-          </div>
+        <div
+          className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"
+          data-reveal
+        >
+          {PARTNERS.map((p) => (
+            <div
+              key={p.name}
+              className="group relative h-28 md:h-32 bg-white border border-border grid place-items-center px-6 transition-all hover:border-ember/50 hover:shadow-lg hover:shadow-ink/5"
+            >
+              <span className="font-display text-xl md:text-2xl text-ink-3 text-center leading-tight">
+                {p.name}
+              </span>
+              <img
+                src={p.logo}
+                alt={`${p.name} logosu`}
+                loading="lazy"
+                onError={(e) => e.currentTarget.remove()}
+                className="absolute inset-0 m-auto max-h-14 md:max-h-16 max-w-[75%] w-auto object-contain bg-white grayscale group-hover:grayscale-0 transition-all duration-300"
+              />
+            </div>
+          ))}
         </div>
       </section>
 
@@ -780,7 +785,7 @@ function Index() {
               { k: "Telefon", v: PHONE_DISPLAY, href: `tel:${PHONE}` },
               { k: "WhatsApp", v: "Hızlı teklif hattı", href: WHATSAPP },
               { k: "E-posta", v: EMAIL, href: `mailto:${EMAIL}` },
-              { k: "Mağaza", v: "Toptan seramik ve inşaat malzemeleri showroom · İzmir" },
+              { k: "Adres", v: "Yeniçiftlik, Marmaraereğlisi · Tekirdağ" },
               { k: "Çalışma Saatleri", v: "Pzt – Cmt · 08:30 – 18:30" },
             ].map((r) => (
               <div key={r.k} className="border-t border-white/15 pt-5">
@@ -821,8 +826,8 @@ function Index() {
                 </span>
               </a>
               <p className="text-sm leading-relaxed max-w-sm text-neutral-400">
-                2010'dan bu yana toptan seramik, granit, porselen ve inşaat malzemelerinde
-                güvenilir tedarik ortağınız.
+                Toptan seramik, granit, porselen ve inşaat malzemelerinde güvenilir tedarik
+                ortağınız.
               </p>
             </div>
             <div className="md:col-span-3">
@@ -852,7 +857,7 @@ function Index() {
                     {EMAIL}
                   </a>
                 </li>
-                <li className="text-neutral-500">İzmir, Türkiye</li>
+                <li className="text-neutral-500">Yeniçiftlik, Marmaraereğlisi · Tekirdağ</li>
               </ul>
             </div>
           </div>
