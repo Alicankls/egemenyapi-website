@@ -93,6 +93,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/logo-egemen.png" },
       { name: "twitter:card", content: "summary" },
+      { name: "google-site-verification", content: "jzZgIMKg3fiIeZnSCtpstyATL-Vf2GhIXwB3YD-Ed5s" },
       { name: "theme-color", content: "#e30613" },
     ],
     links: [
