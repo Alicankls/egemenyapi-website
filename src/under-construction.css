@@ -81,6 +81,7 @@ h1 em { font-style: normal; color: var(--brand); }
 .btn-ghost:hover { background: var(--ink); color: var(--on-brand); }
 .btn-ghost:active { background: var(--ink-hover); color: var(--on-brand); }
 .btn:active { transform: scale(.98); }
+::selection { background: var(--brand); color: var(--on-brand); }
 a:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 
 /* Karo duvarı: tek fotoğraf 4x5 parçaya bölünüp döşenir */
