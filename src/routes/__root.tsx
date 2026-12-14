@@ -81,19 +81,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Egemen Yapı; seramik, granit, porselen ve inşaat malzemelerinde sektörün öncü markalarını mimari vizyonunuzla buluşturur.",
+          "Egemen Yapı'nın yeni web sitesi yapım aşamasında. Seramik, granit ve porselen için bize ulaşın.",
       },
       { name: "author", content: "Egemen Yapı" },
       { property: "og:title", content: "Egemen Yapı — Yaşam Alanlarınıza Değer Katıyoruz" },
       {
         property: "og:description",
         content:
-          "Toptan seramik, granit, porselen ve inşaat malzemeleri. Sektörün öncü markalarının seçkin koleksiyonları.",
+          "Yeni web sitemiz yapım aşamasında. Seramik, granit ve porselen için bize ulaşın.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/logo.svg" },
+      { property: "og:image", content: "/logo-egemen.png" },
       { name: "twitter:card", content: "summary" },
-      { name: "theme-color", content: "#e85d3a" },
+      { name: "theme-color", content: "#e30613" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -110,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="tr">
       <head>
         <HeadContent />
       </head>

@@ -1,0 +1,174 @@
+/* Yapım aşamasında sayfası: yalnızca ana sayfa rotasında yüklenir. */
+:root {
+  color-scheme: light;
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --ink: #0a0a0a;
+  --muted: #52525b;
+  --line: #d4d4d8;
+  --brand: #e30613;
+  --brand-hover: #b8050f;
+  --brand-active: #93040c;
+  --on-brand: #ffffff;
+  --ink-hover: #27272a;
+  --grout: 6px;
+  --r-tile: 6px;
+  --r-pill: 999px;
+  --pad: clamp(20px, 5vw, 72px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --fast: 160ms;
+  --lay: 620ms;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Outfit, ui-sans-serif, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(24px, 4vh, 48px);
+  padding: clamp(18px, 3vh, 32px) var(--pad);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.logo { width: clamp(220px, 24vw, 290px); height: auto; max-width: 100%; }
+.status {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 14px; font-weight: 500;
+}
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--brand); }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+h1 {
+  font-family: inherit;
+  font-size: clamp(40px, 5.4vw, 80px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--brand); }
+.lead { margin-top: 24px; max-width: 46ch; font-size: clamp(16px, 1.4vw, 19px); color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 28px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--ink);
+  font-size: 16px; font-weight: 700; text-decoration: none;
+  transition: background-color var(--fast), color var(--fast), border-color var(--fast), transform var(--fast);
+}
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-primary { background: var(--ink); color: var(--on-brand); }
+.btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+.btn-primary:active { background: var(--brand-active); border-color: var(--brand-active); }
+.btn-ghost { color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); color: var(--on-brand); }
+.btn-ghost:active { background: var(--ink-hover); color: var(--on-brand); }
+.btn:active { transform: scale(.98); }
+a:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* Karo duvarı: tek fotoğraf 4x5 parçaya bölünüp döşenir */
+.wall {
+  --cols: 4;
+  --rows: 5;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: var(--grout);
+  aspect-ratio: 4 / 5;
+  width: 100%;
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-tile);
+  background: var(--line);
+  animation: lay var(--lay) var(--ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.tile img {
+  position: absolute;
+  width: calc(var(--cols) * 100% + (var(--cols) - 1) * var(--grout));
+  height: calc(var(--rows) * 100% + (var(--rows) - 1) * var(--grout));
+  left: calc(var(--x) * -1 * (100% + var(--grout)));
+  top: calc(var(--y) * -1 * (100% + var(--grout)));
+  max-width: none;
+  object-fit: cover;
+  object-position: 38% 50%;
+}
+.slot { border: 2px dashed var(--muted); border-radius: var(--r-tile); position: relative; z-index: 2; }
+.slot::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: var(--r-tile);
+  background: var(--brand);
+  transform: translate(-14%, -18%) rotate(-9deg);
+  animation: hover-tile 3.6s ease-in-out infinite;
+}
+@keyframes lay {
+  from { opacity: 0; transform: translateY(-18px) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hover-tile {
+  50% { transform: translate(-6%, -9%) rotate(-3deg); }
+}
+
+footer { border-top: 1px solid var(--line); padding-top: 24px; }
+.info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 20px; list-style: none; }
+.info span { display: block; font-size: 13px; color: var(--muted); }
+.info p, .info a { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.info a { display: inline-block; min-height: 24px; text-decoration: none; }
+.info a:hover { color: var(--brand-hover); text-decoration: underline; }
+.credit { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.credit a { color: var(--ink); font-weight: 700; display: inline-block; min-height: 24px; }
+
+/* Masaüstü: duvar sağ yarıyı kenardan kenara kaplar */
+@media (min-width: 861px) {
+  .page {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "head wall" "text wall" "foot wall";
+    column-gap: clamp(32px, 4vw, 72px);
+    padding-right: 0;
+  }
+  header { grid-area: head; }
+  main { display: contents; }
+  main > section { grid-area: text; align-self: center; }
+  footer { grid-area: foot; }
+  .info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wall {
+    grid-area: wall;
+    aspect-ratio: auto;
+    width: auto;
+    max-width: none;
+    margin-block: calc(-1 * clamp(18px, 3vh, 32px));
+  }
+  .tile:nth-child(4n) { border-radius: var(--r-tile) 0 0 var(--r-tile); }
+}
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .wall { width: auto; min-width: 0; margin-inline: calc(-1 * var(--pad)); }
+  .btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .slot::after { animation: none; }
+  .btn { transition: none; }
+}
