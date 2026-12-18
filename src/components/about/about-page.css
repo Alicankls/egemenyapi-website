@@ -106,12 +106,8 @@
     position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 16px; align-items: start;
     text-align: left; padding: 20px 18px; border: 1px solid rgba(10,10,10,.08); border-radius: 18px; background: #f5f4f1;
   }
-  .ap-vgrid li::after {
-    counter-increment: apv; content: "0" counter(apv); position: absolute; right: 16px; top: 12px;
-    font-family: "Marcellus", Georgia, serif; font-size: 22px; color: rgba(10,10,10,.18);
-  }
   .ap-vico { grid-row: 1 / span 2; width: 56px; height: 56px; margin: 0; }
   .ap-vico svg { width: 26px; height: 26px; }
-  .ap-vgrid h3 { font-size: 21px; line-height: 1.2; padding-right: 32px; align-self: center; }
+  .ap-vgrid h3 { font-size: 21px; line-height: 1.2; align-self: center; }
   .ap-vgrid p { margin: 8px 0 0; max-width: none; font-size: 14.5px; line-height: 1.6; grid-column: 2; }
 }

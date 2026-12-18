@@ -122,14 +122,8 @@
     background: #f5f4f1;
     border: 1px solid rgba(10, 10, 10, 0.08);
   }
-  .why__item::after {
-    counter-increment: why;
-    content: "0" counter(why);
-    position: absolute; right: 16px; top: 12px;
-    font-family: "Marcellus", Georgia, serif; font-size: 22px; color: rgba(10, 10, 10, 0.18);
-  }
   .why__icon { grid-row: 1 / span 2; width: 56px; height: 56px; margin: 0; }
   .why__icon svg { width: 26px; height: 26px; }
-  .why__item h3 { font-size: 21px; line-height: 1.2; padding-right: 32px; align-self: center; }
+  .why__item h3 { font-size: 21px; line-height: 1.2; align-self: center; }
   .why__item p { margin: 8px 0 0; max-width: none; font-size: 14.5px; line-height: 1.6; grid-column: 2; }
 }
