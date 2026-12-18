@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import "./hero.css";
 import { HERO_RAIL, HERO_STAGES, PHONE_DISPLAY, PHONE_HREF, WHATSAPP_URL } from "./hero-stages";
 import { useHeroScrub } from "./useHeroScrub";
@@ -16,14 +16,45 @@ function Rich({ text }: { text: string }) {
 /** children: videonun ardindan gelen bolumler; hepsi tek <main> icinde. */
 export function ScrollHero({ children }: { children?: ReactNode }) {
   const heroRef = useRef<HTMLElement | null>(null);
-  const [ready, setReady] = useState(true);
+  const [ready, setReady] = useState(false);
+  const [pct, setPct] = useState(0);
+  const [gone, setGone] = useState(false);
 
-  const onLoadProgress = useCallback(() => {}, []);
+  const onLoadProgress = useCallback((p: number) => setPct((o) => (Math.round(p) > o ? Math.round(p) : o)), []);
   const onReady = useCallback(() => setReady(true), []);
   useHeroScrub(heroRef, { onLoadProgress, onReady });
 
+  // Video hazir olana kadar kaydirma kilitli; yavas baglantida en fazla 6 sn bekletir.
+  useEffect(() => {
+    const t = window.setTimeout(() => setReady(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (ready) return;
+    const el = document.documentElement;
+    const prev = el.style.overflow;
+    el.style.overflow = "hidden";
+    return () => {
+      el.style.overflow = prev;
+    };
+  }, [ready]);
+  useEffect(() => {
+    if (!ready) return;
+    const t = window.setTimeout(() => setGone(true), 700);
+    return () => clearTimeout(t);
+  }, [ready]);
+
   return (
     <>
+      {!gone && (
+        <div className={"hero-loader" + (ready ? " done" : "")} role="status" aria-live="polite">
+          <img src="/logo-egemen-light.svg" alt="Egemen Yapı" width={260} height={105} />
+          <p>Banyonuz hazırlanıyor</p>
+          <div className="hero-loader__bar" aria-hidden="true">
+            <i style={{ transform: `scaleX(${ready ? 1 : Math.max(0.04, pct / 100)})` }} />
+          </div>
+        </div>
+      )}
       {/* ust menu sabit konumlu; <main> disinda kalsin ki "banner" bolgesi olsun */}
       <div className="hero-root">
         <SiteHeader />

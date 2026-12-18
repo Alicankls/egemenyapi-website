@@ -82,23 +82,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Egemen Yapı'nın yeni web sitesi yapım aşamasında. Seramik, granit ve porselen için bize ulaşın.",
+          "Marmaraereğlisi'nde 15 yılı aşkın süredir seramik, granit, porselen ve banyo ürünleri. Toptan ve perakende, güler yüzlü hizmet. Fiyat için bize ulaşın.",
       },
       { name: "author", content: "Egemen Yapı" },
       { property: "og:title", content: "Egemen Yapı — Yaşam Alanlarınıza Değer Katıyoruz" },
       {
         property: "og:description",
         content:
-          "Yeni web sitemiz yapım aşamasında. Seramik, granit ve porselen için bize ulaşın.",
+          "Marmaraereğlisi'nde 15 yılı aşkın süredir seramik, granit, porselen ve banyo ürünleri. Toptan ve perakende, güler yüzlü hizmet. Fiyat için bize ulaşın.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/logo-egemen.png" },
+      { property: "og:image", content: "https://www.egemenyapi.com.tr/logo-egemen.png" },
+      { property: "og:url", content: "https://www.egemenyapi.com.tr/" },
+      { property: "og:locale", content: "tr_TR" },
       { name: "twitter:card", content: "summary" },
       { name: "google-site-verification", content: "jzZgIMKg3fiIeZnSCtpstyATL-Vf2GhIXwB3YD-Ed5s" },
       { name: "theme-color", content: "#e30613" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "canonical", href: "https://www.egemenyapi.com.tr/" },
       { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
       { rel: "icon", href: "/favicon.png?v=3", type: "image/png", sizes: "192x192" },
       { rel: "apple-touch-icon", href: "/favicon.png?v=3" },

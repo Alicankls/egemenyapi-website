@@ -9,7 +9,10 @@ import { Finale } from "@/components/sections/Finale";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [{ title: "Egemen Yapı | Seramik, granit ve banyo ürünleri" }],
+    meta: [
+      { title: "Egemen Yapı | Seramik, granit ve banyo ürünleri" },
+      { name: "description", content: "Marmaraereğlisi'nde 15 yılı aşkın süredir seramik, granit, porselen ve banyo ürünleri. Toptan ve perakende, güler yüzlü hizmet. Fiyat için bize ulaşın." },
+    ],
   }),
   component: Home,
 });
