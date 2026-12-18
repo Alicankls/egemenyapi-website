@@ -1,0 +1,64 @@
+.band {
+  background: #e30613;
+  color: #fff;
+  overflow: hidden;
+  padding: clamp(22px, 3.2vw, 38px) 0;
+  font-family: "Marcellus", Georgia, serif;
+}
+.band__track {
+  display: flex;
+  width: max-content;
+  animation: band-slide 55s linear infinite;
+}
+.band:hover .band__track {
+  animation-play-state: paused;
+}
+.band__row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.band__row li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: clamp(30px, 4.2vw, 58px);
+  line-height: 1.2;
+  color: #fff;
+}
+.band__row li.alt {
+  color: #0a0a0a;
+}
+.band__row li::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin: 0 clamp(26px, 3.4vw, 52px);
+  background: currentColor;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+@keyframes band-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band__track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+  .band__row[aria-hidden="true"] {
+    display: none;
+  }
+  .band__row {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 10px;
+    padding: 0 20px;
+  }
+}
