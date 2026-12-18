@@ -189,6 +189,15 @@
   background: linear-gradient(to right, rgba(10, 10, 10, 0.82), rgba(10, 10, 10, 0.4) 45%, transparent 70%),
     linear-gradient(to top, rgba(10, 10, 10, 0.6), transparent 38%);
 }
+/* poster: video ilk kareyi cizene kadar arkada durur; telefonda dikey kare */
+.hero__video-wrap {
+  background: #0a0a0a url("/hero/poster.jpg") center / cover no-repeat;
+}
+@media (max-width: 700px) {
+  .hero__video-wrap {
+    background-image: url("/hero/poster-mobile.jpg");
+  }
+}
 .hero__video-wrap,
 .hero__video-wrap video,
 .hero__final {
@@ -505,21 +514,23 @@
   .hero-plate img {
     height: 52px;
   }
+  /* video tum ekrani kaplar (kenarlardan kirpilir); yazilar altta, koyu perdenin ustunde */
   .hero__video-wrap,
   .hero__video-wrap video {
-    height: auto;
+    height: 100%;
   }
   .hero__video-wrap video {
-    aspect-ratio: 16 / 9;
     object-fit: cover;
-    margin-top: var(--h-header);
+    object-position: 50% 50%;
   }
   .hero__stage::after {
-    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.4), transparent 20%);
+    background:
+      linear-gradient(to bottom, rgba(10, 10, 10, 0.55), transparent 22%),
+      linear-gradient(to top, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.7) 38%, transparent 68%);
   }
   .hero__cap,
   .hero__cap--intro {
-    inset: calc(var(--h-header) + 56.25vw + 24px) 0 auto 0;
+    inset: auto 0 calc(env(safe-area-inset-bottom, 0px) + 28px) 0;
   }
   .hero__cap-in {
     padding: 0 18px;
@@ -534,7 +545,7 @@
     font-size: 15px;
   }
   .hero__bar {
-    top: calc(var(--h-header) + 56.25vw - 2px);
+    top: 0;
   }
   .hero__rail,
   .hero__cue {
@@ -636,5 +647,33 @@
   .hero-loader,
   .hero-loader__bar i {
     transition: none;
+  }
+}
+
+/* mobil: kaydirinca ust menu buzlu cam cubuga doner; logo kuculur, icerikle cakismaz */
+@media (max-width: 700px) {
+  .hero-header {
+    transition: background 0.3s, height 0.3s, backdrop-filter 0.3s;
+  }
+  .hero-header.is-stuck {
+    height: 64px;
+    background: rgba(10, 10, 10, 0.72);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .hero-header.is-light.is-stuck {
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 1px 0 rgba(10, 10, 10, 0.08);
+  }
+  .hero-header.is-stuck .hero-plate img {
+    height: 40px;
+  }
+  .hero-header.is-stuck nav {
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

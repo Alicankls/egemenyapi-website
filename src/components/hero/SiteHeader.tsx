@@ -6,6 +6,7 @@ import { WHATSAPP_URL } from "./hero-stages";
 /** Tum sayfalarda ortak ust menu. Beyaz bolumun ustunde koyu surume gecer. */
 export function SiteHeader() {
   const [light, setLight] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const [open, setOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -46,6 +47,7 @@ export function SiteHeader() {
         return r.top < 90 && r.bottom > 70;
       });
       setLight(on);
+      setStuck(scrollY > 24);
     };
     check();
     addEventListener("scroll", check, { passive: true });
@@ -61,7 +63,7 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className={"hero-header" + (light ? " is-light" : "")}>
+    <header className={"hero-header" + (light ? " is-light" : "") + (stuck ? " is-stuck" : "")}>
       <div className="hero-header__in">
         <Link className="hero-plate" to="/" aria-label="Egemen Yapı ana sayfa">
           <img src={light ? "/logo-egemen.svg" : "/logo-egemen-light.svg"} alt="Egemen Yapı" />

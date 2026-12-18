@@ -64,9 +64,12 @@ export function ScrollHero({ children }: { children?: ReactNode }) {
       <section ref={heroRef} className="hero" id="hero" aria-label="Banyonun kurulumu">
         <div className="hero__stage">
           <div className="hero__video-wrap">
-            <video data-hero-video playsInline muted preload="auto" poster="/hero/poster.jpg" aria-hidden="true" />
+            <video data-hero-video playsInline muted preload="auto" aria-hidden="true" />
           </div>
-          <img className="hero__final" src="/hero/final.jpg" alt="Tamamlanmış banyo" />
+          <picture>
+            <source media="(max-width: 700px)" srcSet="/hero/final-mobile.jpg" />
+            <img className="hero__final" src="/hero/final.jpg" alt="Tamamlanmış banyo" />
+          </picture>
           <div className="hero__bar" data-hero-bar />
 
           <div className="hero__rail" data-hero-rail aria-hidden="true">

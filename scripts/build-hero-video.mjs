@@ -11,9 +11,12 @@ const arg = (name, def) => {
 const src = arg("--src", "taslak/kling-klipler/ana-video.mp4");
 const outDir = arg("--out", "public/hero");
 const crf = arg("--crf", "24");
-const crfMobile = arg("--crf-mobile", "22");
+const crfMobile = arg("--crf-mobile", "26");
 // Anahtar kare araligi: her kare anahtar (-g 1) dosyayi 5 kat sisirir, 12 kare (0,5 sn) kaydirmada fark edilmez.
-const gop = arg("--gop", "12");
+const gop = arg("--gop", "12"); // telefon dikey videosu icin --gop 4 (kaydirmada daha hizli arama)
+// Dikey (9:16) telefon videosu: verilirse hero-mobile.mp4 bundan 720x1280 uretilir.
+const srcMobile = arg("--src-mobile", "");
+const onlyMobile = process.argv.includes("--only-mobile");
 
 mkdirSync(outDir, { recursive: true });
 
@@ -25,9 +28,9 @@ function ffmpeg(args) {
   }
 }
 
-function encode(width, height, quality, outFile) {
+function encode(width, height, quality, outFile, input = src) {
   ffmpeg([
-    "-i", src,
+    "-i", input,
     "-vf", `scale=${width}:${height}:flags=lanczos,setsar=1`,
     "-c:v", "libx264",
     "-preset", "slow",
@@ -42,11 +45,17 @@ function encode(width, height, quality, outFile) {
   ]);
 }
 
-encode(1920, 1080, crf, path.join(outDir, "hero.mp4"));
-encode(854, 480, crfMobile, path.join(outDir, "hero-mobile.mp4"));
+if (!onlyMobile) encode(1920, 1080, crf, path.join(outDir, "hero.mp4"));
+if (srcMobile) {
+  encode(720, 1280, crfMobile, path.join(outDir, "hero-mobile.mp4"), srcMobile);
+  ffmpeg(["-i", srcMobile, "-vf", "select=eq(n\\,0),scale=720:1280", "-frames:v", "1", "-q:v", "2", path.join(outDir, "poster-mobile.jpg")]);
+  ffmpeg(["-sseof", "-0.05", "-i", srcMobile, "-vf", "scale=720:1280", "-frames:v", "1", "-update", "1", "-q:v", "2", path.join(outDir, "final-mobile.jpg")]);
+} else {
+  encode(854, 480, crfMobile, path.join(outDir, "hero-mobile.mp4"));
+}
 
-ffmpeg(["-i", src, "-vf", "select=eq(n\\,0),scale=1920:1080", "-frames:v", "1", "-q:v", "2", path.join(outDir, "poster.jpg")]);
-ffmpeg(["-sseof", "-0.05", "-i", src, "-vf", "scale=1920:1080", "-frames:v", "1", "-update", "1", "-q:v", "2", path.join(outDir, "final.jpg")]);
+if (!onlyMobile) ffmpeg(["-i", src, "-vf", "select=eq(n\\,0),scale=1920:1080", "-frames:v", "1", "-q:v", "2", path.join(outDir, "poster.jpg")]);
+if (!onlyMobile) ffmpeg(["-sseof", "-0.05", "-i", src, "-vf", "scale=1920:1080", "-frames:v", "1", "-update", "1", "-q:v", "2", path.join(outDir, "final.jpg")]);
 
 for (const f of ["hero.mp4", "hero-mobile.mp4", "poster.jpg", "final.jpg"]) {
   const mb = (statSync(path.join(outDir, f)).size / 1048576).toFixed(1);

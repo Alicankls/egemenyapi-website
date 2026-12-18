@@ -139,3 +139,53 @@
     transition: none;
   }
 }
+
+.gal__dots { display: none; }
+@media (max-width: 760px) {
+  .gal { padding-inline: 0; padding-bottom: 40px; overflow-x: clip; }
+  .gal__head { padding-inline: 22px; }
+  .gal__h2 { font-size: clamp(32px, 9vw, 42px); }
+  /* yatay kaydirmali galeri: yanlardaki kartlar gorunur, parmakla kaydirilir */
+  .gal__grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 6px 22px 10px;
+    scroll-padding-inline: 22px;
+    margin-top: 22px;
+  }
+  .gal__grid::-webkit-scrollbar { display: none; }
+  .gal__main, .gal__side {
+    flex: 0 0 76%;
+    scroll-snap-align: center;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .gal__main { border-radius: 14px; box-shadow: 0 16px 34px rgba(10, 10, 10, 0.14); }
+  .gal__main img { aspect-ratio: 4 / 5; }
+  .gal__side img { aspect-ratio: 4 / 5; border-radius: 14px; box-shadow: 0 16px 34px rgba(10, 10, 10, 0.14); }
+  .gal__side figcaption { margin-top: 12px; }
+  .gal__dots { display: flex; justify-content: center; gap: 2px; margin-top: 8px; }
+  .gal__dots button {
+    inline-size: 44px; block-size: 44px; border: 0; background: none; cursor: pointer; position: relative;
+  }
+  .gal__dots button::after {
+    content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: 8px; block-size: 8px;
+    margin: -4px 0 0 -4px; border-radius: 999px; background: rgba(10, 10, 10, 0.22);
+    transition: inline-size .3s, background .3s, margin .3s;
+  }
+  .gal__dots button.on::after { inline-size: 26px; margin-left: -13px; background: var(--g-red); }
+  .gal__dots button:focus-visible { outline: 2px solid #0a0a0a; outline-offset: -6px; border-radius: 8px; }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  /* one cikan kart buyur, yandakiler hafifce geri cekilir */
+  .gal__main, .gal__side { transition: transform .5s var(--g-ease), filter .5s; }
+  .gal__main, .gal__side { transform: scale(.93) !important; filter: saturate(.85) brightness(.96); }
+  .gal__grid[data-active="0"] > :nth-child(1),
+  .gal__grid[data-active="1"] > :nth-child(2),
+  .gal__grid[data-active="2"] > :nth-child(3) { transform: none !important; filter: none; }
+}
