@@ -71,7 +71,7 @@ export function SiteHeader() {
             <Link to="/hakkimizda" onClick={close} activeProps={{ className: "is-active", "aria-current": "page" }}>
               Hakkımızda
             </Link>
-            <Link to="/" hash="hizmetler" onClick={close}>Hizmetlerimiz</Link>
+            <Link to="/" hash="hizmetler" onClick={close}>Projeler</Link>
             <Link to="/" hash="magaza" onClick={close}>Mağazamız</Link>
             <Link to="/referanslar" onClick={close} activeProps={{ className: "is-active", "aria-current": "page" }}>
               Referanslarımız
