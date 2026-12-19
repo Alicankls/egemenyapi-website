@@ -103,15 +103,68 @@ function useCollageDepth(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
+/** Karakter kartı: fareyle hafifçe eğilir, kaydırırken görsel kendi içinde yavaşça kayar. */
+function useCharacterCard(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const card = ref.current;
+    if (!card || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const img = card.querySelector<HTMLElement>("img");
+    const chips = Array.from(card.parentElement?.querySelectorAll<HTMLElement>(".ap-chip") ?? []);
+    let raf = 0;
+    let rx = 0;
+    let ry = 0;
+    const apply = () => {
+      raf = 0;
+      const r = card.getBoundingClientRect();
+      const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight));
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      if (img) img.style.transform = `translate3d(${(ry * -2).toFixed(1)}px, ${(p * -18).toFixed(1)}px, 0) scale(1.1)`;
+      chips.forEach((c, i) => {
+        c.style.transform = `translate3d(${(ry * (i ? 3 : -3)).toFixed(1)}px, ${(p * (i ? 22 : -22)).toFixed(1)}px, 0)`;
+      });
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const r = card.getBoundingClientRect();
+      ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+      rx = -((e.clientY - r.top) / r.height - 0.5) * 7;
+      queue();
+    };
+    const onLeave = () => {
+      rx = 0;
+      ry = 0;
+      queue();
+    };
+    apply();
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    card.addEventListener("pointermove", onMove);
+    card.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", queue);
+      removeEventListener("resize", queue);
+      card.removeEventListener("pointermove", onMove);
+      card.removeEventListener("pointerleave", onLeave);
+    };
+  }, [ref]);
+}
+
 export function AboutPage() {
   useParallax();
-  const collageRef = useRef<HTMLDivElement>(null);
-  useCollageDepth(collageRef);
+  const framesRef = useRef<HTMLDivElement>(null);
+  useCollageDepth(framesRef);
+  const charRef = useRef<HTMLDivElement>(null);
+  useCharacterCard(charRef);
   const r1 = useReveal<HTMLElement>(0.1);
   const r2 = useReveal<HTMLElement>(0.15);
   const r3 = useReveal<HTMLElement>(0.15);
   const r4 = useReveal<HTMLElement>(0.1);
   const r5 = useReveal<HTMLElement>(0.2);
+  const r6 = useReveal<HTMLElement>(0.15);
 
   return (
     <div className="hero-root ap">
@@ -131,19 +184,24 @@ export function AboutPage() {
 
         <section ref={r2} data-header-light className="ap-story" aria-labelledby="ap-story-h">
           <div className="ap-in ap-story__grid">
-            <div ref={collageRef} className="ap-photo ap-collage">
-              <figure className="ap-collage__a">
-                <img src="/hero/hikaye-yesil.jpg" width={736} height={1177} loading="lazy"
-                  alt="Koyu yeşil mermer kaplı, cam duşakabinli ve taş lavabolu banyo" />
-              </figure>
-              <figure className="ap-collage__b">
-                <img src="/hero/hikaye-kirmizi.jpg" width={736} height={1313} loading="lazy"
-                  alt="Kırmızı mermer duvarlı, siyah küvetli ve altın armatürlü banyo" />
-              </figure>
-              <figure className="ap-collage__c">
-                <img src="/hero/hikaye-mermer.jpg" width={736} height={910} loading="lazy"
-                  alt="Damarlı beyaz mermer, yuvarlak aynalı ve bakır detaylı lavabo köşesi" />
-              </figure>
+            <div className="ap-photo ap-char">
+              <div ref={charRef} className="ap-char__card">
+                <img
+                  src="/hero/hikaye-karakter.jpg"
+                  width={1200}
+                  height={1200}
+                  loading="lazy"
+                  alt="Egemen Yapı ofisinde masa başında oturan, çizgi film tarzında çizilmiş karakter"
+                />
+              </div>
+              <span className="ap-chip ap-chip--a">
+                <small>Kurucu</small>
+                Hüseyin Ege
+              </span>
+              <span className="ap-chip ap-chip--b">
+                <small>Yolu sürdüren</small>
+                Egemen Ege
+              </span>
             </div>
             <div className="ap-story__text">
               <span className="ap-kick">Hikâyemiz</span>
@@ -151,7 +209,7 @@ export function AboutPage() {
                 15 Yılı Aşkın <em>Aynı Tutku</em>
               </h2>
               <p>
-                Egemen Yapı, <strong>Hüseyin Ege</strong> ve <strong>Egemen Ege</strong> tarafından kuruldu. Marmaraereğlisi'nde başlayan bu yolculukta bugün Trakya'nın lider seramikçilerinden biri olmanın gururunu taşıyoruz.
+                Egemen Yapı'yı <strong>Hüseyin Ege</strong> kurdu, bugün <strong>Egemen Ege</strong> aynı özenle devam ettiriyor. Marmaraereğlisi'nde başlayan bu yolculukta Trakya'nın lider seramikçilerinden biri olmanın gururunu taşıyoruz.
               </p>
               <p>
                 Bizi güçlü yapan, ürünü kadar insanı da önemsememiz. Güler yüzlü, sevecen ve samimi bir hizmetle her müşterimizi dinler, ihtiyacına en uygun çözümü birlikte buluruz.
@@ -182,6 +240,31 @@ export function AboutPage() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section ref={r6} data-header-light className="ap-frames" aria-labelledby="ap-frames-h">
+          <div className="ap-in">
+            <header className="ap-center">
+              <span className="ap-kick">İlham</span>
+              <h2 id="ap-frames-h" className="ap-h2">
+                Her Banyo <em>Bir Hikâye</em>
+              </h2>
+            </header>
+            <div ref={framesRef} className="ap-frames__row">
+              <figure>
+                <img src="/hero/hikaye-yesil.jpg" width={736} height={1177} loading="lazy"
+                  alt="Koyu yeşil mermer kaplı, cam duşakabinli ve taş lavabolu banyo" />
+              </figure>
+              <figure>
+                <img src="/hero/hikaye-kirmizi.jpg" width={736} height={1313} loading="lazy"
+                  alt="Kırmızı mermer duvarlı, siyah küvetli ve altın armatürlü banyo" />
+              </figure>
+              <figure>
+                <img src="/hero/hikaye-mermer.jpg" width={736} height={910} loading="lazy"
+                  alt="Damarlı beyaz mermer, yuvarlak aynalı ve bakır detaylı lavabo köşesi" />
+              </figure>
+            </div>
           </div>
         </section>
 
